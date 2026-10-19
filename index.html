@@ -81,6 +81,30 @@ header {
     border-radius: 8px;
 }
 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-export {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #86efac;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.2s;
+}
+.btn-export:active { background: rgba(34, 197, 94, 0.25); }
+.btn-export svg { width: 13px; height: 13px; }
+
 .sync-status {
     display: inline-flex;
     align-items: center;
@@ -95,7 +119,7 @@ header {
     white-space: nowrap;
     flex-shrink: 0;
     letter-spacing: 0.2px;
-    max-width: 60%;
+    max-width: 120px;
     overflow: hidden;
     text-overflow: ellipsis;
 }
@@ -623,7 +647,20 @@ main {
     <div class="logo-title-container">
         <img src="MKTLIST-removebg-preview.png" alt="Logo" class="app-logo" onerror="this.style.display='none'">
     </div>
-    <div class="sync-status" id="syncStatus">Conectando...</div>
+    
+    <div class="header-actions">
+        <!-- BOTÃO DE EXPORTAR EXCEL -->
+        <button class="btn-export" id="exportExcelBtn" title="Exportar para Excel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Excel
+        </button>
+
+        <div class="sync-status" id="syncStatus">Conectando...</div>
+    </div>
 </header>
 
 <main id="mainContainer">
@@ -781,7 +818,6 @@ main {
     const SUPABASE_URL = 'https://zcyofjnswaozqlfvvhzw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_sTZuxGBm5sf_mAEopreaUA_hbllL-l1';
 
-    // ===== VERIFICA SE A LIB CARREGOU =====
     const supabaseLibOk = typeof supabase !== 'undefined';
     let _supabase = null;
     if (supabaseLibOk) {
@@ -791,10 +827,9 @@ main {
             console.error('Erro ao criar cliente Supabase:', e);
         }
     } else {
-        console.error('Biblioteca Supabase NÃO carregou do CDN. Verifique conexão/adblock.');
+        console.error('Biblioteca Supabase NÃO carregou do CDN.');
     }
 
-    // ===== ELEMENTOS =====
     const itemList = document.getElementById('itemList');
     const syncStatus = document.getElementById('syncStatus');
     const totalCompraEl = document.getElementById('totalCompra');
@@ -804,6 +839,7 @@ main {
     const heroItensRestantes = document.getElementById('heroItensRestantes');
     const heroProgressText = document.getElementById('heroProgressText');
     const heroProgressFill = document.getElementById('heroProgressFill');
+    const exportExcelBtn = document.getElementById('exportExcelBtn');
 
     const addModal = document.getElementById('addModal');
     const openAddModalBtn = document.getElementById('openAddModalBtn');
@@ -825,7 +861,6 @@ main {
     let syncQueue = JSON.parse(localStorage.getItem('mklist_queue')) || [];
     let draggedElement = null;
 
-    // ===== UTILITÁRIOS =====
     function salvarCacheLocal() {
         localStorage.setItem('mklist_cache', JSON.stringify(listaCache));
     }
@@ -836,7 +871,6 @@ main {
     function atualizarStatus(texto, modo = 'normal') {
         syncStatus.textContent = texto;
         syncStatus.classList.toggle('offline', modo === 'offline');
-        // Mostra o texto completo no tooltip (útil quando truncado)
         syncStatus.title = texto;
     }
 
@@ -846,22 +880,76 @@ main {
         return div.innerHTML;
     }
 
-    // ===== CARREGAR LISTA =====
+    // ===== FUNÇÃO DE EXPORTAR EXCEL =====
+    function exportarParaExcel() {
+        if (listaCache.length === 0) {
+            alert("Sua lista está vazia. Adicione itens antes de exportar.");
+            return;
+        }
+
+        // Ordena a lista igual aparece na tela (desmarcados primeiro)
+        const ordenados = [...listaCache].sort((a, b) => (a.checked === true ? 1 : 0) - (b.checked === true ? 1 : 0));
+
+        // Cabeçalho do CSV
+        let csvContent = "Item;Quantidade;Valor Unitário (R$);Subtotal (R$);Status\n";
+
+        let totalGeral = 0;
+
+        // Linhas do CSV
+        ordenados.forEach(item => {
+            const qty = parseFloat(item.qty) || 0;
+            const price = parseFloat(item.price) || 0;
+            const subtotal = qty * price;
+            totalGeral += subtotal;
+            
+            // Substitui ponto por vírgula para o Excel em português reconhecer os decimais
+            const priceStr = price.toFixed(2).replace('.', ',');
+            const subtotalStr = subtotal.toFixed(2).replace('.', ',');
+            const status = item.checked ? "No carrinho" : "Pendente";
+            
+            // Substitui possíveis ponto e vírgula no nome do item para não quebrar o CSV
+            const nomeLimpo = (item.name || '').replace(/;/g, ',');
+
+            csvContent += `${nomeLimpo};${qty};R$ ${priceStr};R$ ${subtotalStr};${status}\n`;
+        });
+
+        // Adiciona a linha de Total Geral
+        const totalGeralStr = totalGeral.toFixed(2).replace('.', ',');
+        csvContent += `\nTOTAL GERAL;;;;R$ ${totalGeralStr}\n`;
+
+        // Adiciona o BOM (Byte Order Mark) para o Excel reconhecer acentos (UTF-8)
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        
+        // Cria o link de download
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        const dataAtual = new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
+        
+        link.setAttribute("href", url);
+        link.setAttribute("download", `Lista_Compras_${dataAtual}.csv`);
+        link.style.visibility = 'hidden';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Evento do botão Excel
+    exportExcelBtn.addEventListener('click', exportarParaExcel);
+
+
     async function carregarLista() {
-        // Se tem cache, mostra imediatamente
         if (listaCache.length > 0) {
             loadingMsg.style.display = 'none';
             renderizarLista(listaCache);
         }
 
-        // Sem internet → modo offline
         if (!navigator.onLine) {
             atualizarStatus("Modo Offline (sem rede)", "offline");
             loadingMsg.style.display = 'none';
             return;
         }
 
-        // Lib do Supabase não carregou
         if (!supabaseLibOk || !_supabase) {
             atualizarStatus("Erro: lib Supabase não carregou", "offline");
             loadingMsg.style.display = 'none';
@@ -882,7 +970,6 @@ main {
 
             if (error) {
                 console.error('Erro Supabase (select):', error);
-                // Traduz erros comuns para o usuário
                 let msg = 'Erro: ' + (error.message || error.code || 'desconhecido');
                 if (error.code === '42P01') msg = 'Erro: tabela "lista" não existe';
                 else if (error.code === '42501') msg = 'Erro: RLS bloqueou o acesso';
@@ -892,7 +979,6 @@ main {
                 return;
             }
 
-            // Sucesso: mesmo se data for array vazio, está conectado
             listaCache = data || [];
             salvarCacheLocal();
             renderizarLista(listaCache);
@@ -905,7 +991,6 @@ main {
         }
     }
 
-    // ===== FILA PENDENTE =====
     async function processarFilaPendente() {
         if (!navigator.onLine || syncQueue.length === 0 || !_supabase) return;
         atualizarStatus("Sincronizando alterações...");
@@ -933,12 +1018,11 @@ main {
                 salvarCacheLocal();
             } catch (e) {
                 console.error('Falha ao processar fila:', acao, e);
-                break; // para e tenta de novo depois
+                break;
             }
         }
     }
 
-    // ===== TOTAIS =====
     function atualizarTotais() {
         let valorTotalGeral = 0, totalItens = 0, itensMarcados = 0;
         for (let i = 0; i < listaCache.length; i++) {
@@ -958,7 +1042,6 @@ main {
         heroProgressFill.style.width = `${pct}%`;
     }
 
-    // ===== CRIAR <li> =====
     function criarLi(item) {
         const isChecked = item.checked === true;
         const qty = parseFloat(item.qty) || 0;
@@ -1080,7 +1163,6 @@ main {
         return li;
     }
 
-    // ===== RENDER LISTA =====
     function renderizarLista(items) {
         itemList.innerHTML = '';
 
@@ -1112,7 +1194,6 @@ main {
         atualizarTotais();
     }
 
-    // ===== DRAG & DROP =====
     itemList.addEventListener('dragover', (e) => {
         e.preventDefault();
         if (!draggedElement) return;
@@ -1139,7 +1220,6 @@ main {
         }, { offset: Number.NEGATIVE_INFINITY }).element;
     }
 
-    // ===== MODAL ADD =====
     openAddModalBtn.addEventListener('click', () => {
         newModalName.value = '';
         newModalQty.value = '';
@@ -1188,7 +1268,6 @@ main {
             if (error) {
                 console.error('Erro ao inserir:', error);
                 atualizarStatus('Erro ao salvar: ' + (error.message || error.code), 'offline');
-                // guarda na fila para tentar depois
                 syncQueue.push({ type: 'INSERT', tempId, payload: { name, qty, price, checked: false } });
                 salvarFilaLocal();
             } else if (data && data[0]) {
@@ -1204,7 +1283,6 @@ main {
         }
     });
 
-    // ===== MODAL EDIT =====
     cancelEditBtn.addEventListener('click', () => editModal.classList.remove('active'));
     editModal.addEventListener('click', (e) => {
         if (e.target === editModal) editModal.classList.remove('active');
@@ -1257,14 +1335,12 @@ main {
         }
     });
 
-    // ===== ONLINE / OFFLINE =====
     window.addEventListener('online', () => {
         atualizarStatus("Conectado, sincronizando...");
         carregarLista();
     });
     window.addEventListener('offline', () => atualizarStatus("Modo Offline (sem rede)", "offline"));
 
-    // ===== REALTIME =====
     if (_supabase) {
         _supabase
             .channel('public:lista')
@@ -1274,7 +1350,6 @@ main {
             .subscribe();
     }
 
-    // ===== START =====
     carregarLista();
 </script>
 </body>
