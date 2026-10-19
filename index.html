@@ -45,9 +45,7 @@ body {
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
     overscroll-behavior-y: none;
-    /* Fundo com gradiente único, sem position fixed (evita repaint no scroll) */
-    background-image:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.18), transparent 70%);
+    background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.18), transparent 70%);
     background-repeat: no-repeat;
     background-attachment: scroll;
 }
@@ -97,6 +95,9 @@ header {
     white-space: nowrap;
     flex-shrink: 0;
     letter-spacing: 0.2px;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .sync-status::before {
     content: '';
@@ -246,7 +247,6 @@ main {
     position: relative;
     overflow: hidden;
     user-select: none;
-    /* will-change apenas quando necessário via JS */
 }
 .list-item::before {
     content: '';
@@ -279,7 +279,6 @@ main {
 }
 .drag-handle svg { width: 14px; height: 14px; }
 
-/* Checkbox moderno */
 .item-check {
     -webkit-appearance: none;
     appearance: none;
@@ -567,9 +566,7 @@ main {
     transition: border-color 0.2s;
     font-weight: 500;
 }
-.input-field:focus {
-    border-color: var(--primary);
-}
+.input-field:focus { border-color: var(--primary); }
 .input-field::placeholder { color: var(--text-dim); font-weight: 400; }
 
 .input-field[type="number"]::-webkit-outer-spin-button,
@@ -626,7 +623,7 @@ main {
     <div class="logo-title-container">
         <img src="MKTLIST-removebg-preview.png" alt="Logo" class="app-logo" onerror="this.style.display='none'">
     </div>
-    <div class="sync-status" id="syncStatus">Sincronizado</div>
+    <div class="sync-status" id="syncStatus">Conectando...</div>
 </header>
 
 <main id="mainContainer">
@@ -783,8 +780,21 @@ main {
 <script>
     const SUPABASE_URL = 'https://zcyofjnswaozqlfvvhzw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_sTZuxGBm5sf_mAEopreaUA_hbllL-l1';
-    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // ===== VERIFICA SE A LIB CARREGOU =====
+    const supabaseLibOk = typeof supabase !== 'undefined';
+    let _supabase = null;
+    if (supabaseLibOk) {
+        try {
+            _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        } catch (e) {
+            console.error('Erro ao criar cliente Supabase:', e);
+        }
+    } else {
+        console.error('Biblioteca Supabase NÃO carregou do CDN. Verifique conexão/adblock.');
+    }
+
+    // ===== ELEMENTOS =====
     const itemList = document.getElementById('itemList');
     const syncStatus = document.getElementById('syncStatus');
     const totalCompraEl = document.getElementById('totalCompra');
@@ -815,6 +825,7 @@ main {
     let syncQueue = JSON.parse(localStorage.getItem('mklist_queue')) || [];
     let draggedElement = null;
 
+    // ===== UTILITÁRIOS =====
     function salvarCacheLocal() {
         localStorage.setItem('mklist_cache', JSON.stringify(listaCache));
     }
@@ -825,16 +836,34 @@ main {
     function atualizarStatus(texto, modo = 'normal') {
         syncStatus.textContent = texto;
         syncStatus.classList.toggle('offline', modo === 'offline');
+        // Mostra o texto completo no tooltip (útil quando truncado)
+        syncStatus.title = texto;
     }
 
+    function escaparHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str == null ? '' : String(str);
+        return div.innerHTML;
+    }
+
+    // ===== CARREGAR LISTA =====
     async function carregarLista() {
+        // Se tem cache, mostra imediatamente
         if (listaCache.length > 0) {
             loadingMsg.style.display = 'none';
             renderizarLista(listaCache);
         }
 
+        // Sem internet → modo offline
         if (!navigator.onLine) {
-            atualizarStatus("Modo Offline", "offline");
+            atualizarStatus("Modo Offline (sem rede)", "offline");
+            loadingMsg.style.display = 'none';
+            return;
+        }
+
+        // Lib do Supabase não carregou
+        if (!supabaseLibOk || !_supabase) {
+            atualizarStatus("Erro: lib Supabase não carregou", "offline");
             loadingMsg.style.display = 'none';
             return;
         }
@@ -844,25 +873,41 @@ main {
         try {
             await processarFilaPendente();
 
-            const { data, error } = await _supabase.from('lista').select('*').order('created_at', { ascending: false });
+            const { data, error } = await _supabase
+                .from('lista')
+                .select('*')
+                .order('created_at', { ascending: false });
+
             loadingMsg.style.display = 'none';
 
-            if (!error && data) {
-                listaCache = data;
-                salvarCacheLocal();
-                renderizarLista(listaCache);
-                atualizarStatus("Sincronizado");
-            } else {
-                atualizarStatus("Modo Offline", "offline");
+            if (error) {
+                console.error('Erro Supabase (select):', error);
+                // Traduz erros comuns para o usuário
+                let msg = 'Erro: ' + (error.message || error.code || 'desconhecido');
+                if (error.code === '42P01') msg = 'Erro: tabela "lista" não existe';
+                else if (error.code === '42501') msg = 'Erro: RLS bloqueou o acesso';
+                else if (error.code === '401' || error.code === 'PGRST301') msg = 'Erro: chave/API inválida';
+                else if (error.message && error.message.includes('JWT')) msg = 'Erro: chave expirada/inválida';
+                atualizarStatus(msg, 'offline');
+                return;
             }
+
+            // Sucesso: mesmo se data for array vazio, está conectado
+            listaCache = data || [];
+            salvarCacheLocal();
+            renderizarLista(listaCache);
+            atualizarStatus("Sincronizado");
+
         } catch (err) {
+            console.error('Exceção em carregarLista:', err);
             loadingMsg.style.display = 'none';
-            atualizarStatus("Modo Offline", "offline");
+            atualizarStatus("Erro: " + (err.message || 'falha de rede'), "offline");
         }
     }
 
+    // ===== FILA PENDENTE =====
     async function processarFilaPendente() {
-        if (!navigator.onLine || syncQueue.length === 0) return;
+        if (!navigator.onLine || syncQueue.length === 0 || !_supabase) return;
         atualizarStatus("Sincronizando alterações...");
 
         const filaAtual = [...syncQueue];
@@ -870,33 +915,30 @@ main {
             const acao = filaAtual[i];
             try {
                 if (acao.type === 'INSERT') {
-                    const { data } = await _supabase.from('lista').insert([acao.payload]).select();
+                    const { data, error } = await _supabase.from('lista').insert([acao.payload]).select();
+                    if (error) throw error;
                     if (data && data[0]) {
                         const index = listaCache.findIndex(item => String(item.id) === String(acao.tempId));
                         if (index !== -1) listaCache[index].id = data[0].id;
                     }
                 } else if (acao.type === 'UPDATE') {
-                    await _supabase.from('lista').update(acao.payload).eq('id', acao.id);
+                    const { error } = await _supabase.from('lista').update(acao.payload).eq('id', acao.id);
+                    if (error) throw error;
                 } else if (acao.type === 'DELETE') {
-                    await _supabase.from('lista').delete().eq('id', acao.id);
+                    const { error } = await _supabase.from('lista').delete().eq('id', acao.id);
+                    if (error) throw error;
                 }
                 syncQueue.shift();
                 salvarFilaLocal();
                 salvarCacheLocal();
-            } catch (e) { break; }
+            } catch (e) {
+                console.error('Falha ao processar fila:', acao, e);
+                break; // para e tenta de novo depois
+            }
         }
     }
 
-    function escaparHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str == null ? '' : String(str);
-        return div.innerHTML;
-    }
-
-    // ===== CACHE DO DOM para evitar querySelector repetido =====
-    const nodeCache = new Map();
-
-    // ===== ATUALIZA APENAS OS TOTAIS (não reconstrói lista) =====
+    // ===== TOTAIS =====
     function atualizarTotais() {
         let valorTotalGeral = 0, totalItens = 0, itensMarcados = 0;
         for (let i = 0; i < listaCache.length; i++) {
@@ -916,6 +958,7 @@ main {
         heroProgressFill.style.width = `${pct}%`;
     }
 
+    // ===== CRIAR <li> =====
     function criarLi(item) {
         const isChecked = item.checked === true;
         const qty = parseFloat(item.qty) || 0;
@@ -985,10 +1028,16 @@ main {
             item.checked = checkbox.checked;
             li.classList.toggle('checked', checkbox.checked);
             salvarCacheLocal();
-            atualizarTotais(); // <-- SÓ atualiza totais, não reconstroi
+            atualizarTotais();
+
+            if (!_supabase) return;
 
             if (navigator.onLine) {
-                await _supabase.from('lista').update({ checked: checkbox.checked }).eq('id', item.id);
+                const { error } = await _supabase.from('lista').update({ checked: checkbox.checked }).eq('id', item.id);
+                if (error) {
+                    console.error('Erro ao atualizar checked:', error);
+                    atualizarStatus('Erro ao sincronizar', 'offline');
+                }
             } else {
                 syncQueue.push({ type: 'UPDATE', id: item.id, payload: { checked: checkbox.checked } });
                 salvarFilaLocal();
@@ -1009,8 +1058,11 @@ main {
                 if (listaCache.length === 0) renderizarLista([]);
             }, 150);
 
+            if (!_supabase) return;
+
             if (navigator.onLine) {
-                await _supabase.from('lista').delete().eq('id', idToDelete);
+                const { error } = await _supabase.from('lista').delete().eq('id', idToDelete);
+                if (error) console.error('Erro ao deletar:', error);
             } else {
                 syncQueue.push({ type: 'DELETE', id: idToDelete });
                 salvarFilaLocal();
@@ -1028,8 +1080,8 @@ main {
         return li;
     }
 
+    // ===== RENDER LISTA =====
     function renderizarLista(items) {
-        // Remove listeners antigos
         itemList.innerHTML = '';
 
         if (items.length === 0) {
@@ -1049,10 +1101,8 @@ main {
             return;
         }
 
-        // Ordena: unchecked primeiro
         const ordenados = [...items].sort((a, b) => (a.checked === true ? 1 : 0) - (b.checked === true ? 1 : 0));
 
-        // Fragment para inserir tudo de uma vez (performance)
         const frag = document.createDocumentFragment();
         for (const item of ordenados) {
             frag.appendChild(criarLi(item));
@@ -1062,7 +1112,7 @@ main {
         atualizarTotais();
     }
 
-    // Drag & drop
+    // ===== DRAG & DROP =====
     itemList.addEventListener('dragover', (e) => {
         e.preventDefault();
         if (!draggedElement) return;
@@ -1089,6 +1139,7 @@ main {
         }, { offset: Number.NEGATIVE_INFINITY }).element;
     }
 
+    // ===== MODAL ADD =====
     openAddModalBtn.addEventListener('click', () => {
         newModalName.value = '';
         newModalQty.value = '';
@@ -1116,17 +1167,31 @@ main {
         listaCache.unshift(novoItem);
         salvarCacheLocal();
 
-        // Insere só o novo <li> (não reconstrói tudo)
         const novoLi = criarLi(novoItem);
-        if (itemList.firstChild) itemList.insertBefore(novoLi, itemList.firstChild);
-        else renderizarLista(listaCache);
-
+        if (itemList.firstChild && !itemList.querySelector('.empty-state')) {
+            itemList.insertBefore(novoLi, itemList.firstChild);
+        } else {
+            renderizarLista(listaCache);
+        }
         atualizarTotais();
+
+        if (!_supabase) {
+            syncQueue.push({ type: 'INSERT', tempId, payload: { name, qty, price, checked: false } });
+            salvarFilaLocal();
+            atualizarStatus("Erro: lib Supabase não carregou", "offline");
+            return;
+        }
 
         if (navigator.onLine) {
             atualizarStatus("Salvando...");
             const { data, error } = await _supabase.from('lista').insert([{ name, qty, price, checked: false }]).select();
-            if (!error && data && data[0]) {
+            if (error) {
+                console.error('Erro ao inserir:', error);
+                atualizarStatus('Erro ao salvar: ' + (error.message || error.code), 'offline');
+                // guarda na fila para tentar depois
+                syncQueue.push({ type: 'INSERT', tempId, payload: { name, qty, price, checked: false } });
+                salvarFilaLocal();
+            } else if (data && data[0]) {
                 novoItem.id = data[0].id;
                 novoLi.dataset.id = data[0].id;
                 salvarCacheLocal();
@@ -1135,10 +1200,11 @@ main {
         } else {
             syncQueue.push({ type: 'INSERT', tempId, payload: { name, qty, price, checked: false } });
             salvarFilaLocal();
-            atualizarStatus("Modo Offline", "offline");
+            atualizarStatus("Modo Offline (na fila)", "offline");
         }
     });
 
+    // ===== MODAL EDIT =====
     cancelEditBtn.addEventListener('click', () => editModal.classList.remove('active'));
     editModal.addEventListener('click', (e) => {
         if (e.target === editModal) editModal.classList.remove('active');
@@ -1158,7 +1224,6 @@ main {
             listaCache[itemIndex] = { ...listaCache[itemIndex], name, qty, price };
             salvarCacheLocal();
 
-            // Atualiza só o <li> afetado
             const li = itemList.querySelector(`li[data-id="${CSS.escape(String(id))}"]`);
             if (li) {
                 const liNovo = criarLi(listaCache[itemIndex]);
@@ -1167,30 +1232,49 @@ main {
             atualizarTotais();
         }
 
+        if (!_supabase) {
+            syncQueue.push({ type: 'UPDATE', id, payload: { name, qty, price } });
+            salvarFilaLocal();
+            atualizarStatus("Erro: lib Supabase não carregou", "offline");
+            return;
+        }
+
         if (navigator.onLine) {
             atualizarStatus("Atualizando...");
-            await _supabase.from('lista').update({ name, qty, price }).eq('id', id);
-            atualizarStatus("Sincronizado");
+            const { error } = await _supabase.from('lista').update({ name, qty, price }).eq('id', id);
+            if (error) {
+                console.error('Erro ao atualizar:', error);
+                atualizarStatus('Erro ao salvar: ' + (error.message || error.code), 'offline');
+                syncQueue.push({ type: 'UPDATE', id, payload: { name, qty, price } });
+                salvarFilaLocal();
+            } else {
+                atualizarStatus("Sincronizado");
+            }
         } else {
             syncQueue.push({ type: 'UPDATE', id, payload: { name, qty, price } });
             salvarFilaLocal();
-            atualizarStatus("Modo Offline", "offline");
+            atualizarStatus("Modo Offline (na fila)", "offline");
         }
     });
 
+    // ===== ONLINE / OFFLINE =====
     window.addEventListener('online', () => {
         atualizarStatus("Conectado, sincronizando...");
         carregarLista();
     });
-    window.addEventListener('offline', () => atualizarStatus("Modo Offline", "offline"));
+    window.addEventListener('offline', () => atualizarStatus("Modo Offline (sem rede)", "offline"));
 
-    _supabase
-        .channel('public:lista')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'lista' }, () => {
-            if (navigator.onLine && syncQueue.length === 0) carregarLista();
-        })
-        .subscribe();
+    // ===== REALTIME =====
+    if (_supabase) {
+        _supabase
+            .channel('public:lista')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'lista' }, () => {
+                if (navigator.onLine && syncQueue.length === 0) carregarLista();
+            })
+            .subscribe();
+    }
 
+    // ===== START =====
     carregarLista();
 </script>
 </body>
