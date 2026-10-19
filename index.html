@@ -8,7 +8,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -17,18 +17,13 @@
     --primary: #8b5cf6;
     --primary-hover: #7c3aed;
     --primary-light: #a78bfa;
-    --primary-glow: rgba(139, 92, 246, 0.5);
-    --primary-soft: rgba(139, 92, 246, 0.12);
-    --primary-border: rgba(139, 92, 246, 0.3);
     --success: #22c55e;
-    --success-soft: rgba(34, 197, 94, 0.12);
     --danger: #ef4444;
-    --danger-soft: rgba(239, 68, 68, 0.12);
     --bg: #030305;
-    --surface: rgba(15, 15, 24, 0.72);
-    --surface-2: rgba(22, 22, 34, 0.78);
-    --border: rgba(255, 255, 255, 0.06);
-    --border-strong: rgba(255, 255, 255, 0.12);
+    --surface: #0f0f18;
+    --surface-2: #161622;
+    --border: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.13);
     --text: #f8fafc;
     --text-muted: #94a3b8;
     --text-dim: #64748b;
@@ -42,40 +37,19 @@ html, body { margin: 0; padding: 0; }
 
 body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: #030305;
+    background: var(--bg);
     color: var(--text);
-    padding: 0;
     padding-bottom: 110px;
     min-height: 100vh;
     -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
-    position: relative;
     overscroll-behavior-y: none;
-}
-
-body::before {
-    content: '';
-    position: fixed;
-    top: -35%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 130%;
-    height: 75%;
-    background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0.05) 40%, transparent 72%);
-    pointer-events: none;
-    z-index: 0;
-}
-body::after {
-    content: '';
-    position: fixed;
-    bottom: -35%;
-    right: -25%;
-    width: 90%;
-    height: 70%;
-    background: radial-gradient(circle, rgba(167, 139, 250, 0.09) 0%, transparent 65%);
-    pointer-events: none;
-    z-index: 0;
+    /* Fundo com gradiente único, sem position fixed (evita repaint no scroll) */
+    background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.18), transparent 70%);
+    background-repeat: no-repeat;
+    background-attachment: scroll;
 }
 
 /* ============ HEADER ============ */
@@ -87,11 +61,8 @@ header {
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
-    background: rgba(3, 3, 8, 0.72);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: #08080f;
     border-bottom: 1px solid var(--border);
-    animation: fadeDown 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
     gap: 10px;
 }
 
@@ -119,11 +90,10 @@ header {
     font-size: 11px;
     font-weight: 600;
     padding: 7px 12px;
-    background: var(--primary-soft);
-    border: 1px solid var(--primary-border);
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(139, 92, 246, 0.3);
     border-radius: 20px;
     color: #ddd6fe;
-    transition: all 0.3s ease;
     white-space: nowrap;
     flex-shrink: 0;
     letter-spacing: 0.2px;
@@ -134,24 +104,14 @@ header {
     height: 7px;
     border-radius: 50%;
     background: var(--primary);
-    box-shadow: 0 0 8px var(--primary);
-    animation: pulse 1.4s ease-in-out infinite;
     flex-shrink: 0;
 }
 .sync-status.offline {
-    background: var(--danger-soft);
+    background: rgba(239, 68, 68, 0.12);
     border-color: rgba(239, 68, 68, 0.3);
     color: #fca5a5;
 }
-.sync-status.offline::before {
-    background: #ef4444;
-    box-shadow: 0 0 8px #ef4444;
-    animation: none;
-}
-@keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.8); }
-}
+.sync-status.offline::before { background: #ef4444; }
 
 /* ============ MAIN ============ */
 main {
@@ -160,7 +120,6 @@ main {
     width: 100%;
     padding: 14px 16px;
     position: relative;
-    z-index: 1;
 }
 
 /* ============ HERO COMPACTO ============ */
@@ -168,23 +127,10 @@ main {
     position: relative;
     border-radius: var(--radius-md);
     padding: 14px 16px;
-    background: linear-gradient(145deg, rgba(139, 92, 246, 0.16) 0%, rgba(20, 20, 34, 0.9) 60%);
-    border: 1px solid rgba(139, 92, 246, 0.25);
+    background: linear-gradient(145deg, rgba(139, 92, 246, 0.14) 0%, #141422 60%);
+    border: 1px solid rgba(139, 92, 246, 0.22);
     margin-bottom: 14px;
     overflow: hidden;
-    box-shadow: 0 12px 30px -16px rgba(139, 92, 246, 0.5), 0 0 0 1px rgba(255,255,255,0.02) inset;
-    animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.hero-card::before {
-    content: '';
-    position: absolute;
-    top: -60%;
-    right: -20%;
-    width: 55%;
-    height: 180%;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, transparent 65%);
-    pointer-events: none;
-    filter: blur(20px);
 }
 
 .hero-top {
@@ -192,8 +138,6 @@ main {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    position: relative;
-    z-index: 1;
     margin-bottom: 12px;
 }
 
@@ -221,11 +165,7 @@ main {
     color: #ffffff;
 }
 
-.hero-pills {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-}
+.hero-pills { display: flex; gap: 6px; flex-shrink: 0; }
 .hero-pill {
     display: flex;
     flex-direction: column;
@@ -235,14 +175,12 @@ main {
     border-radius: 10px;
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255,255,255,0.05);
-    backdrop-filter: blur(8px);
     min-width: 48px;
 }
 .hero-pill-value {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 15px;
     font-weight: 700;
-    letter-spacing: -0.3px;
     color: #f8fafc;
     line-height: 1;
 }
@@ -257,10 +195,6 @@ main {
     white-space: nowrap;
 }
 
-.hero-progress-wrap {
-    position: relative;
-    z-index: 1;
-}
 .hero-progress-bar {
     height: 6px;
     background: rgba(0, 0, 0, 0.4);
@@ -273,8 +207,7 @@ main {
     height: 100%;
     background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
     border-radius: 6px;
-    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 0 10px rgba(139, 92, 246, 0.6);
+    transition: width 0.3s ease;
     width: 0%;
 }
 .hero-progress-info {
@@ -284,7 +217,6 @@ main {
     font-size: 10.5px;
     font-weight: 600;
     color: var(--text-dim);
-    letter-spacing: 0.2px;
 }
 .hero-progress-info strong {
     color: #fff;
@@ -311,12 +243,10 @@ main {
     border-radius: var(--radius-md);
     background: var(--surface);
     border: 1px solid var(--border);
-    transition: all 0.2s ease;
     position: relative;
     overflow: hidden;
-    animation: itemIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
     user-select: none;
-    backdrop-filter: blur(12px);
+    /* will-change apenas quando necessário via JS */
 }
 .list-item::before {
     content: '';
@@ -327,23 +257,12 @@ main {
     width: 3px;
     border-radius: 0 4px 4px 0;
     background: var(--primary);
-    opacity: 0.9;
 }
-.list-item:hover {
-    background: var(--surface-2);
-    border-color: var(--border-strong);
-    transform: translateX(2px);
-}
+.list-item.checked { opacity: 0.55; }
+.list-item.checked::before { background: var(--success); }
 .list-item.dragging {
     opacity: 0.4;
     border: 2px dashed var(--primary);
-    background: rgba(139, 92, 246, 0.06);
-}
-.list-item.checked {
-    opacity: 0.55;
-}
-.list-item.checked::before {
-    background: var(--success);
 }
 
 .drag-handle {
@@ -356,11 +275,8 @@ main {
     width: 18px;
     height: 24px;
     touch-action: none;
-    transition: color 0.2s;
     padding: 0;
 }
-.drag-handle:hover { color: var(--primary); }
-.drag-handle:active { cursor: grabbing; }
 .drag-handle svg { width: 14px; height: 14px; }
 
 /* Checkbox moderno */
@@ -375,17 +291,12 @@ main {
     position: relative;
     flex-shrink: 0;
     background: rgba(255, 255, 255, 0.03);
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background 0.2s, border-color 0.2s;
     margin: 0;
-}
-.item-check:hover {
-    border-color: rgba(139, 92, 246, 0.6);
-    background: rgba(139, 92, 246, 0.1);
 }
 .item-check:checked {
     background: var(--primary);
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15), 0 0 14px rgba(139, 92, 246, 0.5);
 }
 .item-check:checked::after {
     content: '';
@@ -398,13 +309,9 @@ main {
     border: solid #fff;
     border-width: 0 2px 2px 0;
     transform: translate(-50%, -50%) rotate(45deg);
-    margin-bottom: 2px;
 }
 
-.item-main {
-    min-width: 0;
-    overflow: hidden;
-}
+.item-main { min-width: 0; overflow: hidden; }
 
 .item-name {
     font-size: 14px;
@@ -437,34 +344,20 @@ main {
     font-weight: 600;
     color: var(--text-muted);
     font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: 0.2px;
 }
-.item-meta .price-text {
-    color: var(--text-dim);
-}
+.item-meta .price-text { color: var(--text-dim); }
 
 .item-subtotal {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 13.5px;
     font-weight: 700;
-    letter-spacing: -0.3px;
     color: var(--primary-light);
     white-space: nowrap;
     padding-right: 2px;
 }
-.list-item.checked .item-subtotal {
-    color: var(--text-dim);
-}
+.list-item.checked .item-subtotal { color: var(--text-dim); }
 
-.item-actions {
-    display: flex;
-    gap: 2px;
-    opacity: 0.55;
-    transition: opacity 0.2s;
-}
-.list-item:hover .item-actions { opacity: 1; }
-@media (hover: none) { .item-actions { opacity: 0.7; } }
-
+.item-actions { display: flex; gap: 2px; }
 .btn-action {
     width: 30px;
     height: 30px;
@@ -476,13 +369,13 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.15s ease;
+    transition: background 0.15s, color 0.15s;
     padding: 0;
     flex-shrink: 0;
 }
 .btn-action:hover { background: rgba(255,255,255,0.06); color: #fff; }
-.btn-action.btn-delete:hover { color: #f87171; background: var(--danger-soft); }
-.btn-action.btn-edit:hover { color: var(--primary-light); background: var(--primary-soft); }
+.btn-action.btn-delete:hover { color: #f87171; background: rgba(239, 68, 68, 0.12); }
+.btn-action.btn-edit:hover { color: var(--primary-light); background: rgba(139, 92, 246, 0.12); }
 .btn-action svg { width: 14px; height: 14px; }
 
 /* ============ EMPTY / LOADING ============ */
@@ -490,20 +383,18 @@ main {
     text-align: center;
     padding: 50px 24px;
     color: var(--text-dim);
-    animation: fadeUp 0.5s ease both;
 }
 .empty-icon {
     width: 68px;
     height: 68px;
     margin: 0 auto 16px;
     border-radius: 20px;
-    background: var(--primary-soft);
-    border: 1px solid var(--primary-border);
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(139, 92, 246, 0.3);
     color: var(--primary);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 30px -8px var(--primary-glow);
 }
 .empty-icon svg { width: 30px; height: 30px; }
 .empty-state h3 {
@@ -556,83 +447,53 @@ main {
     font-size: 28px;
     font-weight: 300;
     line-height: 1;
-    box-shadow: 0 15px 35px -8px var(--primary-glow), 0 0 0 1px rgba(255,255,255,0.08) inset;
+    box-shadow: 0 8px 20px -6px rgba(139, 92, 246, 0.5);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 900;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.15s ease;
     padding: 0;
     padding-bottom: 3px;
 }
-.fab-btn:hover {
-    transform: translateY(-3px) scale(1.03);
-    box-shadow: 0 20px 42px -8px var(--primary-glow), 0 0 0 1px rgba(255,255,255,0.12) inset;
-}
 .fab-btn:active { transform: scale(0.94); }
 
-/* ============ MODAIS (CENTRALIZADOS) ============ */
+/* ============ MODAIS ============ */
 .modal-overlay {
     display: none;
-    opacity: 0;
     position: fixed;
     inset: 0;
-    background: rgba(3, 3, 8, 0.82);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(3, 3, 8, 0.88);
     z-index: 999;
     justify-content: center;
     align-items: center;
-    transition: opacity 0.28s ease;
     padding: 20px;
 }
-.modal-overlay[style*="display: flex"] { opacity: 1; }
+.modal-overlay.active { display: flex; }
 
 .modal-content {
     position: relative;
     width: 100%;
     max-width: 400px;
-    background: linear-gradient(160deg, #121220 0%, #0a0a12 100%);
+    background: #121220;
     border-radius: 22px;
     padding: 28px 24px 24px;
     border: 1px solid rgba(139, 92, 246, 0.25);
-    box-shadow:
-        0 30px 60px -20px rgba(0, 0, 0, 0.9),
-        0 0 0 1px rgba(255, 255, 255, 0.02) inset,
-        0 0 40px -15px var(--primary-glow);
+    box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.9);
     display: flex;
     flex-direction: column;
     gap: 16px;
     max-height: 92vh;
     overflow-y: auto;
-    animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    transform-origin: center center;
+    animation: modalIn 0.25s ease-out;
 }
-
-.modal-content::before {
-    content: '';
-    position: absolute;
-    top: -40%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 70%;
-    height: 60%;
-    background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.28) 0%, transparent 70%);
-    pointer-events: none;
-    filter: blur(30px);
-    z-index: 0;
-}
-
 @keyframes modalIn {
-    from { transform: translateY(20px) scale(0.94); opacity: 0; }
+    from { transform: translateY(16px) scale(0.96); opacity: 0; }
     to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* Ícone decorativo no topo do modal */
 .modal-icon {
-    position: relative;
-    z-index: 1;
     width: 52px;
     height: 52px;
     margin: 0 auto;
@@ -642,25 +503,15 @@ main {
     align-items: center;
     justify-content: center;
     color: #fff;
-    box-shadow:
-        0 12px 28px -8px var(--primary-glow),
-        0 0 0 1px rgba(255,255,255,0.1) inset;
 }
 .modal-icon svg { width: 24px; height: 24px; }
 .modal-icon.edit {
     background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
 }
 
-.modal-header-text {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    margin-bottom: 4px;
-}
+.modal-header-text { text-align: center; margin-bottom: 4px; }
 
 .modal-content h3 {
-    position: relative;
-    z-index: 1;
     font-family: 'Space Grotesk', sans-serif;
     font-size: 19px;
     font-weight: 700;
@@ -671,8 +522,6 @@ main {
 }
 
 .modal-subtitle {
-    position: relative;
-    z-index: 1;
     font-size: 12px;
     color: var(--text-muted);
     text-align: center;
@@ -681,14 +530,11 @@ main {
 }
 
 .input-group {
-    position: relative;
-    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 6px;
     width: 100%;
 }
-
 .input-group label {
     font-size: 10.5px;
     font-weight: 700;
@@ -698,12 +544,7 @@ main {
     padding-left: 2px;
 }
 
-.input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
+.input-wrapper { position: relative; display: flex; align-items: center; }
 .input-wrapper svg.input-icon {
     position: absolute;
     left: 13px;
@@ -711,7 +552,6 @@ main {
     height: 15px;
     color: var(--text-dim);
     pointer-events: none;
-    transition: color 0.2s;
 }
 
 .input-field {
@@ -723,22 +563,15 @@ main {
     font-size: 14px;
     font-family: 'Inter', sans-serif;
     width: 100%;
-    box-sizing: border-box;
     outline: none;
-    transition: all 0.2s;
+    transition: border-color 0.2s;
     font-weight: 500;
 }
 .input-field:focus {
     border-color: var(--primary);
-    background: rgba(139, 92, 246, 0.06);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
-}
-.input-wrapper:focus-within svg.input-icon {
-    color: var(--primary-light);
 }
 .input-field::placeholder { color: var(--text-dim); font-weight: 400; }
 
-/* Remove setas do input number */
 .input-field[type="number"]::-webkit-outer-spin-button,
 .input-field[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -747,8 +580,6 @@ main {
 .input-field[type="number"] { -moz-appearance: textfield; }
 
 .modal-buttons {
-    position: relative;
-    z-index: 1;
     display: flex;
     gap: 10px;
     margin-top: 6px;
@@ -763,14 +594,12 @@ main {
     font-weight: 700;
     font-size: 13.5px;
     font-family: 'Inter', sans-serif;
-    transition: all 0.2s;
     letter-spacing: 0.3px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
 }
-.modal-btn:hover { transform: translateY(-1px); }
 .modal-btn:active { transform: scale(0.98); }
 .modal-btn svg { width: 14px; height: 14px; }
 
@@ -780,36 +609,15 @@ main {
     border: 1px solid var(--border-strong);
     flex: 0.8;
 }
-.btn-cancel:hover { background: rgba(255,255,255,0.09); }
 
 .btn-save {
     background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
     color: #fff;
-    box-shadow: 0 12px 24px -10px var(--primary-glow), 0 0 0 1px rgba(255,255,255,0.08) inset;
-}
-.btn-save:hover {
-    background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary) 100%);
-    box-shadow: 0 16px 30px -10px var(--primary-glow), 0 0 0 1px rgba(255,255,255,0.12) inset;
-}
-
-/* ============ ANIMATIONS ============ */
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-@keyframes itemIn {
-    from { opacity: 0; transform: translateX(-8px); }
-    to { opacity: 1; transform: translateX(0); }
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
 </style>
 </head>
 <body>
@@ -822,15 +630,12 @@ main {
 </header>
 
 <main id="mainContainer">
-
-    <!-- HERO COMPACTO -->
     <div class="hero-card">
         <div class="hero-top">
             <div class="hero-left">
                 <div class="hero-label">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="9" cy="21" r="1"/>
-                        <circle cx="20" cy="21" r="1"/>
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
                         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
                     </svg>
                     Total da Compra
@@ -848,7 +653,6 @@ main {
                 </div>
             </div>
         </div>
-
         <div class="hero-progress-wrap">
             <div class="hero-progress-bar">
                 <div class="hero-progress-fill" id="heroProgressFill"></div>
@@ -862,7 +666,6 @@ main {
 
     <div id="loadingMsg" class="loading-state">Carregando itens...</div>
     <ul class="item-list" id="itemList"></ul>
-
 </main>
 
 <button class="fab-btn" id="openAddModalBtn" aria-label="Adicionar item">+</button>
@@ -872,15 +675,13 @@ main {
     <div class="modal-content">
         <div class="modal-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
             </svg>
         </div>
         <div class="modal-header-text">
             <h3>Adicionar Item</h3>
-            <p class="modal-subtitle">Preencha os dados abaixo para incluir um novo produto na sua lista.</p>
+            <p class="modal-subtitle">Preencha os dados abaixo para incluir um novo produto.</p>
         </div>
-
         <div class="input-group">
             <label for="newModalName">Nome do Item</label>
             <div class="input-wrapper">
@@ -896,10 +697,9 @@ main {
             <div class="input-wrapper">
                 <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="3"/>
-                    <line x1="9" y1="9" x2="15" y2="15"/>
-                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/>
                 </svg>
-                <input type="number" step="any" class="input-field" id="newModalQty" placeholder="1">
+                <input type="number" step="any" inputmode="decimal" class="input-field" id="newModalQty" placeholder="1">
             </div>
         </div>
         <div class="input-group">
@@ -909,10 +709,9 @@ main {
                     <line x1="12" y1="1" x2="12" y2="23"/>
                     <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                 </svg>
-                <input type="number" step="any" class="input-field" id="newModalPrice" placeholder="0.00">
+                <input type="number" step="any" inputmode="decimal" class="input-field" id="newModalPrice" placeholder="0.00">
             </div>
         </div>
-
         <div class="modal-buttons">
             <button class="modal-btn btn-cancel" id="cancelAdd">Cancelar</button>
             <button class="modal-btn btn-save" id="saveAdd">
@@ -925,7 +724,7 @@ main {
     </div>
 </div>
 
-<!-- Modal de Edição de Item -->
+<!-- Modal de Edição -->
 <div class="modal-overlay" id="editModal">
     <div class="modal-content">
         <div class="modal-icon edit">
@@ -936,9 +735,8 @@ main {
         </div>
         <div class="modal-header-text">
             <h3>Editar Item</h3>
-            <p class="modal-subtitle">Altere as informações do produto e salve as mudanças.</p>
+            <p class="modal-subtitle">Altere as informações e salve.</p>
         </div>
-
         <input type="hidden" id="editId">
         <div class="input-group">
             <label for="editName">Nome do Item</label>
@@ -955,10 +753,9 @@ main {
             <div class="input-wrapper">
                 <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="3"/>
-                    <line x1="9" y1="9" x2="15" y2="15"/>
-                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/>
                 </svg>
-                <input type="number" step="any" class="input-field" id="editQty">
+                <input type="number" step="any" inputmode="decimal" class="input-field" id="editQty">
             </div>
         </div>
         <div class="input-group">
@@ -968,10 +765,9 @@ main {
                     <line x1="12" y1="1" x2="12" y2="23"/>
                     <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                 </svg>
-                <input type="number" step="any" class="input-field" id="editPrice">
+                <input type="number" step="any" inputmode="decimal" class="input-field" id="editPrice">
             </div>
         </div>
-
         <div class="modal-buttons">
             <button class="modal-btn btn-cancel" id="cancelEdit">Cancelar</button>
             <button class="modal-btn btn-save" id="saveEdit">
@@ -987,7 +783,6 @@ main {
 <script>
     const SUPABASE_URL = 'https://zcyofjnswaozqlfvvhzw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_sTZuxGBm5sf_mAEopreaUA_hbllL-l1';
-
     const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const itemList = document.getElementById('itemList');
@@ -1023,19 +818,13 @@ main {
     function salvarCacheLocal() {
         localStorage.setItem('mklist_cache', JSON.stringify(listaCache));
     }
-
     function salvarFilaLocal() {
         localStorage.setItem('mklist_queue', JSON.stringify(syncQueue));
     }
 
     function atualizarStatus(texto, modo = 'normal') {
-        const textoLimpo = texto.replace(/[⚡🔄📡]\s*/g, '').trim();
-        syncStatus.textContent = textoLimpo;
-        if (modo === 'offline') {
-            syncStatus.classList.add('offline');
-        } else {
-            syncStatus.classList.remove('offline');
-        }
+        syncStatus.textContent = texto;
+        syncStatus.classList.toggle('offline', modo === 'offline');
     }
 
     async function carregarLista() {
@@ -1074,7 +863,6 @@ main {
 
     async function processarFilaPendente() {
         if (!navigator.onLine || syncQueue.length === 0) return;
-
         atualizarStatus("Sincronizando alterações...");
 
         const filaAtual = [...syncQueue];
@@ -1085,9 +873,7 @@ main {
                     const { data } = await _supabase.from('lista').insert([acao.payload]).select();
                     if (data && data[0]) {
                         const index = listaCache.findIndex(item => String(item.id) === String(acao.tempId));
-                        if (index !== -1) {
-                            listaCache[index].id = data[0].id;
-                        }
+                        if (index !== -1) listaCache[index].id = data[0].id;
                     }
                 } else if (acao.type === 'UPDATE') {
                     await _supabase.from('lista').update(acao.payload).eq('id', acao.id);
@@ -1097,9 +883,7 @@ main {
                 syncQueue.shift();
                 salvarFilaLocal();
                 salvarCacheLocal();
-            } catch (e) {
-                break;
-            }
+            } catch (e) { break; }
         }
     }
 
@@ -1109,150 +893,20 @@ main {
         return div.innerHTML;
     }
 
-    function renderizarLista(items) {
-        itemList.innerHTML = '';
-        let valorTotalGeral = 0;
-        let totalItens = 0;
-        let itensMarcados = 0;
+    // ===== CACHE DO DOM para evitar querySelector repetido =====
+    const nodeCache = new Map();
 
-        if (items.length === 0) {
-            itemList.innerHTML = `
-                <div class="empty-state">
-                    <div class="empty-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="9" cy="21" r="1"/>
-                            <circle cx="20" cy="21" r="1"/>
-                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-                        </svg>
-                    </div>
-                    <h3>Sua lista está vazia</h3>
-                    <p>Toque no botão <strong>+</strong> para adicionar seu primeiro item.</p>
-                </div>
-            `;
-            totalCompraEl.textContent = "R$ 0,00";
-            heroTotalItens.textContent = '0';
-            heroItensMarcados.textContent = '0';
-            heroItensRestantes.textContent = '0';
-            heroProgressText.textContent = '0%';
-            heroProgressFill.style.width = '0%';
-            return;
-        }
-
-        const itensOrdenados = [...items].sort((a, b) => {
-            return (a.checked === true ? 1 : 0) - (b.checked === true ? 1 : 0);
-        });
-
-        itensOrdenados.forEach((item, idx) => {
-            const isChecked = item.checked === true;
+    // ===== ATUALIZA APENAS OS TOTAIS (não reconstrói lista) =====
+    function atualizarTotais() {
+        let valorTotalGeral = 0, totalItens = 0, itensMarcados = 0;
+        for (let i = 0; i < listaCache.length; i++) {
+            const item = listaCache[i];
             const qty = parseFloat(item.qty) || 0;
             const price = parseFloat(item.price) || 0;
-            const subtotal = qty * price;
-
-            valorTotalGeral += subtotal;
+            valorTotalGeral += qty * price;
             totalItens++;
-            if (isChecked) itensMarcados++;
-
-            const li = document.createElement('li');
-            li.className = `list-item ${isChecked ? 'checked' : ''}`;
-            li.setAttribute('draggable', 'true');
-            li.dataset.id = item.id;
-            li.style.animationDelay = `${Math.min(idx * 0.025, 0.4)}s`;
-
-            li.innerHTML = `
-                <span class="drag-handle" title="Arrastar para reordenar">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="9" cy="6" r="1.6"/>
-                        <circle cx="15" cy="6" r="1.6"/>
-                        <circle cx="9" cy="12" r="1.6"/>
-                        <circle cx="15" cy="12" r="1.6"/>
-                        <circle cx="9" cy="18" r="1.6"/>
-                        <circle cx="15" cy="18" r="1.6"/>
-                    </svg>
-                </span>
-                <input type="checkbox" class="item-check" ${isChecked ? 'checked' : ''}>
-                <div class="item-main">
-                    <div class="item-name">${escaparHtml(item.name)}</div>
-                    <div class="item-meta">
-                        <span class="qty-badge">${qty}×</span>
-                        <span class="price-text">R$ ${price.toFixed(2)} / un</span>
-                    </div>
-                </div>
-                <div class="item-subtotal">R$ ${subtotal.toFixed(2)}</div>
-                <div class="item-actions">
-                    <button class="btn-action btn-edit" title="Editar" aria-label="Editar">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 20h9"/>
-                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                        </svg>
-                    </button>
-                    <button class="btn-action btn-delete" title="Excluir" aria-label="Excluir">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                        </svg>
-                    </button>
-                </div>
-            `;
-
-            li.addEventListener('dragstart', (e) => {
-                draggedElement = li;
-                li.classList.add('dragging');
-                e.dataTransfer.effectAllowed = 'move';
-            });
-            li.addEventListener('dragend', () => {
-                draggedElement = null;
-                li.classList.remove('dragging');
-            });
-
-            const handle = li.querySelector('.drag-handle');
-            handle.addEventListener('touchstart', () => {
-                draggedElement = li;
-                li.classList.add('dragging');
-            }, { passive: true });
-            handle.addEventListener('touchend', () => {
-                draggedElement = null;
-                li.classList.remove('dragging');
-            });
-
-            const checkbox = li.querySelector('.item-check');
-            checkbox.addEventListener('change', async () => {
-                item.checked = checkbox.checked;
-                salvarCacheLocal();
-                renderizarLista(listaCache);
-
-                if (navigator.onLine) {
-                    await _supabase.from('lista').update({ checked: checkbox.checked }).eq('id', item.id);
-                } else {
-                    syncQueue.push({ type: 'UPDATE', id: item.id, payload: { checked: checkbox.checked } });
-                    salvarFilaLocal();
-                }
-            });
-
-            li.querySelector('.btn-delete').addEventListener('click', async () => {
-                const itemToDeleteId = item.id;
-                listaCache = listaCache.filter(i => String(i.id) !== String(itemToDeleteId));
-                salvarCacheLocal();
-                renderizarLista(listaCache);
-
-                if (navigator.onLine) {
-                    await _supabase.from('lista').delete().eq('id', itemToDeleteId);
-                } else {
-                    syncQueue.push({ type: 'DELETE', id: itemToDeleteId });
-                    salvarFilaLocal();
-                }
-            });
-
-            li.querySelector('.btn-edit').addEventListener('click', () => {
-                editIdInput.value = item.id;
-                editNameInput.value = item.name;
-                editQtyInput.value = qty;
-                editPriceInput.value = price;
-                editModal.style.display = 'flex';
-            });
-
-            itemList.appendChild(li);
-        });
-
+            if (item.checked === true) itensMarcados++;
+        }
         totalCompraEl.textContent = `R$ ${valorTotalGeral.toFixed(2)}`;
         heroTotalItens.textContent = totalItens;
         heroItensMarcados.textContent = itensMarcados;
@@ -1262,39 +916,176 @@ main {
         heroProgressFill.style.width = `${pct}%`;
     }
 
+    function criarLi(item) {
+        const isChecked = item.checked === true;
+        const qty = parseFloat(item.qty) || 0;
+        const price = parseFloat(item.price) || 0;
+        const subtotal = qty * price;
+
+        const li = document.createElement('li');
+        li.className = `list-item ${isChecked ? 'checked' : ''}`;
+        li.setAttribute('draggable', 'true');
+        li.dataset.id = item.id;
+
+        li.innerHTML = `
+            <span class="drag-handle" title="Arrastar para reordenar">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
+                    <circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/>
+                    <circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/>
+                    <circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>
+                </svg>
+            </span>
+            <input type="checkbox" class="item-check" ${isChecked ? 'checked' : ''}>
+            <div class="item-main">
+                <div class="item-name">${escaparHtml(item.name)}</div>
+                <div class="item-meta">
+                    <span class="qty-badge">${qty}×</span>
+                    <span class="price-text">R$ ${price.toFixed(2)} / un</span>
+                </div>
+            </div>
+            <div class="item-subtotal">R$ ${subtotal.toFixed(2)}</div>
+            <div class="item-actions">
+                <button class="btn-action btn-edit" aria-label="Editar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+                        <path d="M12 20h9"/>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                </button>
+                <button class="btn-action btn-delete" aria-label="Excluir">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    </svg>
+                </button>
+            </div>
+        `;
+
+        li.addEventListener('dragstart', (e) => {
+            draggedElement = li;
+            li.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        });
+        li.addEventListener('dragend', () => {
+            draggedElement = null;
+            li.classList.remove('dragging');
+        });
+
+        const handle = li.querySelector('.drag-handle');
+        handle.addEventListener('touchstart', () => {
+            draggedElement = li;
+            li.classList.add('dragging');
+        }, { passive: true });
+        handle.addEventListener('touchend', () => {
+            draggedElement = null;
+            li.classList.remove('dragging');
+        });
+
+        const checkbox = li.querySelector('.item-check');
+        checkbox.addEventListener('change', async () => {
+            item.checked = checkbox.checked;
+            li.classList.toggle('checked', checkbox.checked);
+            salvarCacheLocal();
+            atualizarTotais(); // <-- SÓ atualiza totais, não reconstroi
+
+            if (navigator.onLine) {
+                await _supabase.from('lista').update({ checked: checkbox.checked }).eq('id', item.id);
+            } else {
+                syncQueue.push({ type: 'UPDATE', id: item.id, payload: { checked: checkbox.checked } });
+                salvarFilaLocal();
+            }
+        });
+
+        li.querySelector('.btn-delete').addEventListener('click', async () => {
+            const idToDelete = item.id;
+            li.style.transition = 'opacity 0.15s, transform 0.15s';
+            li.style.opacity = '0';
+            li.style.transform = 'translateX(-20px)';
+
+            setTimeout(() => {
+                listaCache = listaCache.filter(i => String(i.id) !== String(idToDelete));
+                salvarCacheLocal();
+                li.remove();
+                atualizarTotais();
+                if (listaCache.length === 0) renderizarLista([]);
+            }, 150);
+
+            if (navigator.onLine) {
+                await _supabase.from('lista').delete().eq('id', idToDelete);
+            } else {
+                syncQueue.push({ type: 'DELETE', id: idToDelete });
+                salvarFilaLocal();
+            }
+        });
+
+        li.querySelector('.btn-edit').addEventListener('click', () => {
+            editIdInput.value = item.id;
+            editNameInput.value = item.name;
+            editQtyInput.value = qty;
+            editPriceInput.value = price;
+            editModal.classList.add('active');
+        });
+
+        return li;
+    }
+
+    function renderizarLista(items) {
+        // Remove listeners antigos
+        itemList.innerHTML = '';
+
+        if (items.length === 0) {
+            itemList.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                        </svg>
+                    </div>
+                    <h3>Sua lista está vazia</h3>
+                    <p>Toque no botão <strong>+</strong> para adicionar seu primeiro item.</p>
+                </div>
+            `;
+            atualizarTotais();
+            return;
+        }
+
+        // Ordena: unchecked primeiro
+        const ordenados = [...items].sort((a, b) => (a.checked === true ? 1 : 0) - (b.checked === true ? 1 : 0));
+
+        // Fragment para inserir tudo de uma vez (performance)
+        const frag = document.createDocumentFragment();
+        for (const item of ordenados) {
+            frag.appendChild(criarLi(item));
+        }
+        itemList.appendChild(frag);
+
+        atualizarTotais();
+    }
+
+    // Drag & drop
     itemList.addEventListener('dragover', (e) => {
         e.preventDefault();
+        if (!draggedElement) return;
         const afterElement = getDragAfterElement(itemList, e.clientY);
-        if (draggedElement) {
-            if (afterElement == null) {
-                itemList.appendChild(draggedElement);
-            } else {
-                itemList.insertBefore(draggedElement, afterElement);
-            }
-        }
+        if (afterElement == null) itemList.appendChild(draggedElement);
+        else itemList.insertBefore(draggedElement, afterElement);
     });
 
     itemList.addEventListener('touchmove', (e) => {
         if (!draggedElement) return;
         const touchLocation = e.touches[0];
         const afterElement = getDragAfterElement(itemList, touchLocation.clientY);
-        if (afterElement == null) {
-            itemList.appendChild(draggedElement);
-        } else {
-            itemList.insertBefore(draggedElement, afterElement);
-        }
-    });
+        if (afterElement == null) itemList.appendChild(draggedElement);
+        else itemList.insertBefore(draggedElement, afterElement);
+    }, { passive: true });
 
     function getDragAfterElement(container, y) {
         const draggableElements = [...container.querySelectorAll('.list-item:not(.dragging)')];
         return draggableElements.reduce((closest, child) => {
             const box = child.getBoundingClientRect();
             const offset = y - box.top - box.height / 2;
-            if (offset < 0 && offset > closest.offset) {
-                return { offset: offset, element: child };
-            } else {
-                return closest;
-            }
+            if (offset < 0 && offset > closest.offset) return { offset, element: child };
+            return closest;
         }, { offset: Number.NEGATIVE_INFINITY }).element;
     }
 
@@ -1302,44 +1093,43 @@ main {
         newModalName.value = '';
         newModalQty.value = '';
         newModalPrice.value = '';
-        addModal.style.display = 'flex';
-        setTimeout(() => newModalName.focus(), 200);
+        addModal.classList.add('active');
+        setTimeout(() => newModalName.focus(), 100);
     });
 
-    cancelAddBtn.addEventListener('click', () => {
-        addModal.style.display = 'none';
-    });
-
+    cancelAddBtn.addEventListener('click', () => addModal.classList.remove('active'));
     addModal.addEventListener('click', (e) => {
-        if (e.target === addModal) addModal.style.display = 'none';
+        if (e.target === addModal) addModal.classList.remove('active');
     });
 
     saveAddBtn.addEventListener('click', async () => {
         const name = newModalName.value.trim();
         const qty = parseFloat(newModalQty.value) || 1;
         const price = parseFloat(newModalPrice.value) || 0;
+        if (name === '') { newModalName.focus(); return; }
 
-        if (name === '') {
-            newModalName.focus();
-            return;
-        }
-
-        addModal.style.display = 'none';
+        addModal.classList.remove('active');
 
         const tempId = 'temp_' + Date.now();
         const novoItem = { id: tempId, name, qty, price, checked: false, created_at: new Date().toISOString() };
 
         listaCache.unshift(novoItem);
         salvarCacheLocal();
-        renderizarLista(listaCache);
+
+        // Insere só o novo <li> (não reconstrói tudo)
+        const novoLi = criarLi(novoItem);
+        if (itemList.firstChild) itemList.insertBefore(novoLi, itemList.firstChild);
+        else renderizarLista(listaCache);
+
+        atualizarTotais();
 
         if (navigator.onLine) {
             atualizarStatus("Salvando...");
             const { data, error } = await _supabase.from('lista').insert([{ name, qty, price, checked: false }]).select();
             if (!error && data && data[0]) {
                 novoItem.id = data[0].id;
+                novoLi.dataset.id = data[0].id;
                 salvarCacheLocal();
-                renderizarLista(listaCache);
                 atualizarStatus("Sincronizado");
             }
         } else {
@@ -1349,12 +1139,9 @@ main {
         }
     });
 
-    cancelEditBtn.addEventListener('click', () => {
-        editModal.style.display = 'none';
-    });
-
+    cancelEditBtn.addEventListener('click', () => editModal.classList.remove('active'));
     editModal.addEventListener('click', (e) => {
-        if (e.target === editModal) editModal.style.display = 'none';
+        if (e.target === editModal) editModal.classList.remove('active');
     });
 
     saveEditBtn.addEventListener('click', async () => {
@@ -1362,19 +1149,22 @@ main {
         const name = editNameInput.value.trim();
         const qty = parseFloat(editQtyInput.value) || 1;
         const price = parseFloat(editPriceInput.value) || 0;
+        if (name === '') { editNameInput.focus(); return; }
 
-        if (name === '') {
-            editNameInput.focus();
-            return;
-        }
-
-        editModal.style.display = 'none';
+        editModal.classList.remove('active');
 
         const itemIndex = listaCache.findIndex(i => String(i.id) === String(id));
         if (itemIndex !== -1) {
             listaCache[itemIndex] = { ...listaCache[itemIndex], name, qty, price };
             salvarCacheLocal();
-            renderizarLista(listaCache);
+
+            // Atualiza só o <li> afetado
+            const li = itemList.querySelector(`li[data-id="${CSS.escape(String(id))}"]`);
+            if (li) {
+                const liNovo = criarLi(listaCache[itemIndex]);
+                li.replaceWith(liNovo);
+            }
+            atualizarTotais();
         }
 
         if (navigator.onLine) {
@@ -1392,17 +1182,12 @@ main {
         atualizarStatus("Conectado, sincronizando...");
         carregarLista();
     });
-
-    window.addEventListener('offline', () => {
-        atualizarStatus("Modo Offline", "offline");
-    });
+    window.addEventListener('offline', () => atualizarStatus("Modo Offline", "offline"));
 
     _supabase
         .channel('public:lista')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'lista' }, () => {
-            if (navigator.onLine && syncQueue.length === 0) {
-                carregarLista();
-            }
+            if (navigator.onLine && syncQueue.length === 0) carregarLista();
         })
         .subscribe();
 
